@@ -5,6 +5,7 @@
 - [x] Implement overwrite on output
 - [x] Implement task insertting with Actix Web
 - [ ] Implement configuration file using Serde and TOML
+- [ ] Implement CRUD for tasks
 - [ ] Implement local repository
 - [ ] Implement remote S3-based repository with download and upload
 - [ ] Implement local task queue for picking up tasks and processing them
