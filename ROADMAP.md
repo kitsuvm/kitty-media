@@ -3,20 +3,50 @@
 - [x] Implement task queue using SeaORM
 - [x] Implement delete input on complete
 - [x] Implement overwrite on output
-- [x] Implement task insertting with Actix Web
+- [ ] Implement task insertting with Actix Web
 - [ ] Implement configuration file using Serde and TOML
 - [ ] Implement CRUD for tasks
 - [ ] Implement local repository
 - [ ] Implement remote S3-based repository with download and upload
 - [ ] Implement local task queue for picking up tasks and processing them
-- [ ] Implement image-to-image (png, jxl, jpeg, webp, avif)
+- [ ] Implement image-to-image
+	- [ ] PNG
+	- [ ] JPEG XL
+	- [ ] JPEG
+	- [ ] WebP
+	- [ ] Avif
 - [ ] Implement retry system for repository operations
 - [ ] Implement webhooks for task completion or fail
 - [ ] Implement system cleanup for old and uncompleted tasks
 - [ ] Implement image blurhash and the other algorithm used by Next.js
-- [ ] Implement animated image (apng, gif, webp, avif)
-- [ ] Implement audio-to-audio using FFmpeg-next (opus, ogg, mp3, aac)
-- [ ] Implement video-to-video (mp4, webm, mkv, mov/h264, vp9, av1)
+- [ ] Implement animated image
+	- [ ] APNG
+	- [ ] GIF
+	- [ ] WebP
+	- [ ] Avif
+- [ ] Implement audio-to-audio using FFmpeg-next
+	- [ ] Opus
+	- [ ] Ogg
+	- [ ] MP3
+	- [ ] AAC
+	- [ ] EAC3 (Decode-only)
+- [ ] Implement video-to-video
+	- [ ] MP4/H264
+	- [ ] Implement audio codecs
+	- [ ] MP4/AV1
+	- [ ] MP4/VP9
+	- [ ] MP4/H265 (Decode-only)
+	- [ ] WebM/H264
+	- [ ] WebM/AV1
+	- [ ] MKV/H264 (Decode-only)
+- [ ] Implement subtitles burn
 - [ ] Implement video-to-audio
 - [ ] Implement video-to-image (thumbnail extraction)
-- [ ] Implement file compression (deflate, gzip, ztsd, lzma2, xz)
+- [ ] Implement video-to-animated
+- [ ] Implement animated-to-video
+- [ ] Implement file compression
+	- [ ] Deflate
+	- [ ] GZip
+	- [ ] ZStd
+	- [ ] Lzma2
+	- [ ] XZ
