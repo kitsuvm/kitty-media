@@ -10,6 +10,7 @@ use crate::{
     task_queue::TaskQueueDatabase,
 };
 
+pub mod config;
 mod middleware;
 
 /// Represents the shared application state, including the task queue database.
@@ -30,7 +31,7 @@ async fn create_task(
     }
 
     match remote_task_queue.task_queue.insert(&task).await {
-        Ok(v) => HttpResponse::Ok().body(v.to_string()).map_into_boxed_body(),
+        Ok(v) => HttpResponse::Ok().body(v.to_string()),
         Err(e) => {
             tracing::error!("Failed to insert task: {}", e);
             HttpResponse::InternalServerError().finish()
