@@ -3,7 +3,7 @@
 - [x] Implement task queue using SeaORM
 - [x] Implement delete input on complete
 - [x] Implement overwrite on output
-- [ ] Implement task insertting with Actix Web
+- [x] Implement task insertting with Actix Web
 - [ ] Implement configuration file using Serde and TOML
 - [ ] Implement local repository
 - [ ] Implement remote S3-based repository with download and upload

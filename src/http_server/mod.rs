@@ -2,10 +2,11 @@
 
 use std::{io, net::ToSocketAddrs};
 
-use actix_web::{App, HttpServer, Result, dev::Server, post, web};
+use actix_web::{App, HttpResponse, HttpServer, dev::Server, post, web};
 
 use crate::{
     http_server::middleware::authorization::{AuthContext, AuthMiddlewareFactory},
+    models::Task,
     task_queue::TaskQueueDatabase,
 };
 
@@ -20,10 +21,21 @@ pub struct AppState {
 /// Handles the creation of a new task. This endpoint is protected by the authorization middleware.
 #[post("/task")]
 async fn create_task(
+    task: web::Json<Task>,
     remote_task_queue: web::Data<AppState>,
     auth: web::ReqData<AuthContext>,
-) -> Result<String> {
-    Ok("todo".to_string())
+) -> HttpResponse {
+    if let Some(response) = auth.to_response_error() {
+        return response;
+    }
+
+    match remote_task_queue.task_queue.insert(&task).await {
+        Ok(v) => HttpResponse::Ok().body(v.to_string()).map_into_boxed_body(),
+        Err(e) => {
+            tracing::error!("Failed to insert task: {}", e);
+            HttpResponse::InternalServerError().finish()
+        }
+    }
 }
 
 /// Creates and configures the HTTP server.

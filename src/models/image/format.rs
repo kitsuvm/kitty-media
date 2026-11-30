@@ -44,6 +44,7 @@ const JXL_1_MAGIC_NUMBER: [u8; 2] = [0xFF, 0x0A];
 /// Represents the supported image formats for conversion and processing.
 #[cfg_attr(feature = "serde", derive(serde::Deserialize, serde::Serialize))]
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
 pub enum ImageFormat {
     /// The default image format, which is PNG.
     #[default]

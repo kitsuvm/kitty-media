@@ -8,7 +8,24 @@ http:
   url: "{{baseUrl}}/v1/task"
   body:
     type: json
-    data: "{}"
+    data: |-
+      {
+        "input": "sexgay",
+        "output": "gaygay",
+        "options": {
+          "delete_input": true,
+          "overwrite": true,
+          "format": {
+            "media": "image",
+            "width": 300,
+            "format": "png",
+            "lossless": true,
+            "quality": 9,
+            "alpha_quality": 9,
+            "strip_metadata": true
+          }
+        }
+      }
   auth: inherit
 
 settings:
@@ -16,3 +33,4 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
+  forwardAuthorizationHeader: true
