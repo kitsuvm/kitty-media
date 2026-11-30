@@ -6,4 +6,3 @@ mod middleware;
 
 pub use context::AuthContext;
 pub use factory::AuthMiddlewareFactory;
-pub use middleware::AuthMiddleware;
