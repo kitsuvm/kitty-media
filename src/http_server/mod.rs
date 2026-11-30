@@ -5,11 +5,11 @@ use std::{io, net::ToSocketAddrs};
 use actix_web::{App, HttpServer, Result, dev::Server, post, web};
 
 use crate::{
-    http_server::authorization_middleware::AuthMiddlewareFactory, models::Task,
+    http_server::middleware::authorization::{AuthContext, AuthMiddlewareFactory},
     task_queue::TaskQueueDatabase,
 };
 
-mod authorization_middleware;
+mod middleware;
 
 /// Represents the shared application state, including the task queue database.
 pub struct AppState {
@@ -21,10 +21,8 @@ pub struct AppState {
 #[post("/task")]
 async fn create_task(
     remote_task_queue: web::Data<AppState>,
-    auth: web::ReqData<authorization_middleware::AuthContext>,
+    auth: web::ReqData<AuthContext>,
 ) -> Result<String> {
-    tracing::info!("Authorization token: {}", auth.token);
-
     Ok("todo".to_string())
 }
 
