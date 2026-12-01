@@ -1,8 +1,11 @@
 #![warn(missing_docs, clippy::missing_docs_in_private_items)]
 #![doc = include_str!("../README.md")]
-use std::{env, process::ExitCode};
+use std::{env, path::PathBuf, process::ExitCode};
 
-use kitty_media::{http_server::create_http_server, task_queue::TaskQueueDatabase};
+use kitty_media::{
+    http_server::{config::Config, create_http_server},
+    task_queue::TaskQueueDatabase,
+};
 use tokio::select;
 
 /// Exit code for configuration errors.
@@ -80,6 +83,29 @@ async fn main() -> ExitCode {
     let host = env::var("KITTY_MEDIA_HOST").unwrap_or_else(|_| "127.0.0.1:8080".to_string());
     let token =
         env::var("KITTY_MEDIA_AUTH_TOKEN").unwrap_or_else(|_| "your_token_here".to_string());
+
+    let config_path = match env::var("KITTY_MEDIA_CONFIG_PATH") {
+        Ok(path) => PathBuf::from(path),
+        Err(_) => {
+            if cfg!(windows) {
+                tracing::error!("KITTY_MEDIA_CONFIG_PATH not set and is required on Windows.");
+                return ExitCode::from(EXIT_CODE_CONFIG_ERROR);
+            } else {
+                "/etc/kitty-media/config.toml".into()
+            }
+        }
+    };
+
+    let config = match Config::read(&config_path) {
+        Ok(cfg) => cfg,
+        Err(e) => {
+            tracing::error!(
+                "Failed to read configuration from {}: {e}",
+                config_path.display()
+            );
+            return ExitCode::from(EXIT_CODE_CONFIG_ERROR);
+        }
+    };
 
     tracing::debug!("Creating http server instance...");
     match create_http_server(&host, remote_task_queue, token) {

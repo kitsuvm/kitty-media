@@ -45,6 +45,8 @@ serde = { version = "1.0.229", optional = true, features = ["derive"] }
 serde_json = { version = "1.0.154", optional = true }
 snowflaked = { version = "1.0.4", optional = true }
 time = { version = "0.3.55", optional = true, features = ["macros"] }
+toml = "1.2.3+spec-1.1.0"
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", optional = true, features = ["env-filter"] }
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros"] }
+url = { version = "2.5.9", features = ["serde"] }
