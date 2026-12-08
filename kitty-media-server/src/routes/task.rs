@@ -10,29 +10,7 @@ async fn create_task(
     remote_task_queue: web::Data<AppState>,
     auth: web::ReqData<AuthContext>,
 ) -> HttpResponse {
-    let input_repo = match task.input() {
-        Ok((v, _)) => v,
-        Err(e) => {
-            tracing::warn!("Invalid task input: {task:?}");
-            return HttpResponse::BadRequest().json(e);
-        }
-    };
-
-    let output_repo = match task.output() {
-        Ok((v, _)) => v,
-        Err(e) => {
-            tracing::warn!("Invalid task output: {task:?}");
-            return HttpResponse::BadRequest().json(e);
-        }
-    };
-
-    if let Err(e) = auth.can_read(&input_repo) {
-        tracing::warn!("Unauthorized read to input repository");
-        return e;
-    }
-
-    if let Err(e) = auth.can_write(&output_repo) {
-        tracing::warn!("Unauthorized write to output repository");
+    if let Err(e) = auth.can_execute(&task) {
         return e;
     }
 
