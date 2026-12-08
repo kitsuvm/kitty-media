@@ -2,7 +2,7 @@
 #![doc = include_str!("../README.md")]
 use std::{env, path::PathBuf, process::ExitCode};
 
-use actix_web::{App, HttpServer, post, web};
+use actix_web::{App, HttpServer, web};
 use tokio::select;
 use tracing_subscriber::{EnvFilter, fmt, layer::SubscriberExt, util::SubscriberInitExt};
 
