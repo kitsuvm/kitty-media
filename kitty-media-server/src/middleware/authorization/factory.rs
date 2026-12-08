@@ -1,22 +1,34 @@
 //! This module provides the factory for creating instances of the [`AuthMiddleware`].
 
-use actix_web::{
-    Error,
-    dev::{Service, ServiceRequest, ServiceResponse, Transform},
-};
+use std::sync::Arc;
+
+use actix_web::dev::{Service, ServiceRequest, ServiceResponse, Transform};
 use futures_util::future::{Ready, ready};
 
-use crate::middleware::authorization::middleware::AuthMiddleware;
+use crate::{
+    config::Config,
+    middleware::authorization::{Credentials, Error, middleware::AuthMiddleware},
+};
 
 /// The factory for creating instances of the [`AuthMiddleware`].
 pub struct AuthMiddlewareFactory {
     /// The expected authorization token that incoming requests must provide.
-    pub token: String,
+    pub credentials: Arc<Credentials>,
+}
+
+impl TryFrom<&Config> for AuthMiddlewareFactory {
+    type Error = Error;
+
+    fn try_from(value: &Config) -> Result<Self, Self::Error> {
+        Ok(Self {
+            credentials: Arc::new(Credentials::try_from(value)?),
+        })
+    }
 }
 
 impl<S, B> Transform<S, ServiceRequest> for AuthMiddlewareFactory
 where
-    S: Service<ServiceRequest, Response = ServiceResponse<B>, Error = Error>,
+    S: Service<ServiceRequest, Response = ServiceResponse<B>, Error = actix_web::Error>,
     S::Future: 'static,
     B: 'static,
 {
@@ -29,7 +41,7 @@ where
     fn new_transform(&self, service: S) -> Self::Future {
         ready(Ok(AuthMiddleware {
             service,
-            token: self.token.clone(),
+            credentials: self.credentials.clone(),
         }))
     }
 }

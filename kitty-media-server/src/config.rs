@@ -8,6 +8,7 @@ use std::{
 };
 
 use serde::Deserialize;
+use sha2::Digest;
 use url::Url;
 
 /// Represents the type of configuration being read, either a repository or credentials.
@@ -381,6 +382,37 @@ pub struct Credentials {
 }
 
 impl Credentials {
+    /// Returns the credential as a tuple of the SHA-256 hash of the credential and the original credential string, if it is specified.
+    pub fn credential(&self) -> Option<([u8; 32], String)> {
+        if let Some(credential) = &self.credential {
+            let credential_trimmed = credential.trim();
+
+            if credential_trimmed.is_empty() {
+                return None;
+            }
+
+            if credential_trimmed.starts_with("sha256:") {
+                let mut hash_bytes = [0u8; 32];
+
+                hex::decode_to_slice(&credential_trimmed[7..], &mut hash_bytes).ok()?;
+
+                return Some((hash_bytes, credential.clone()));
+            } else {
+                let hash = sha2::Sha256::digest(if credential_trimmed.starts_with("text:") {
+                    credential_trimmed[5..].as_bytes()
+                } else {
+                    credential_trimmed.as_bytes()
+                });
+
+                let hash_bytes: [u8; 32] = hash.into();
+
+                return Some((hash_bytes, credential.clone()));
+            }
+        }
+
+        None
+    }
+
     /// Processes the credential file, if it is specified, and reads its contents into the corresponding field.
     pub fn process_files(&mut self) -> Result<(), ProcessError> {
         if self.credential.is_none()
@@ -491,52 +523,15 @@ impl Credentials {
             });
         }
 
-        let mut components = credential_trimmed.split(':');
-        let scheme = components.next().unwrap_or("").trim();
-        let value = components.next().map(|v| v.trim());
-        if let Some(inner_value) = value {
-            match scheme {
-                "sha256" => {
-                    if inner_value.len() != 64
-                        || !inner_value.chars().all(|c| c.is_ascii_hexdigit())
-                    {
-                        return Err(ValidationError {
-                            message: "SHA256 credential must be a 64-character hexadecimal string"
-                                .to_string(),
-                            category: ConfigCategory::Credentials,
-                            field_name: "credential".to_string(),
-                        });
-                    }
-                }
-                "text" => {
-                    if inner_value.is_empty() {
-                        return Err(ValidationError {
-                            message: "Text credential cannot be empty".to_string(),
-                            category: ConfigCategory::Credentials,
-                            field_name: "credential".to_string(),
-                        });
-                    }
-                }
-                _ => {
-                    return Err(ValidationError {
-                        message: format!(
-                            "Credential scheme '{}' is invalid. Must be 'sha256', 'text', or empty",
-                            scheme
-                        ),
-                        category: ConfigCategory::Credentials,
-                        field_name: "credential".to_string(),
-                    });
-                }
-            };
-        }
-
-        if components.next().is_some() {
-            return Err(ValidationError {
-                message: "Credential must be in the format 'scheme:value' or just 'value'"
-                    .to_string(),
-                category: ConfigCategory::Credentials,
-                field_name: "credential".to_string(),
-            });
+        if credential_trimmed.starts_with("sha265:") {
+            let hash_str = &credential_trimmed[7..];
+            if hash_str.len() != 64 || !hash_str.chars().all(|c| c.is_ascii_hexdigit()) {
+                return Err(ValidationError {
+                    message: "Credential hash must be a valid SHA-256 hex string".to_string(),
+                    category: ConfigCategory::Credentials,
+                    field_name: "credential".to_string(),
+                });
+            }
         }
 
         Ok(())

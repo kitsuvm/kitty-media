@@ -4,13 +4,16 @@ members = ["kitty-media", "kitty-media-client", "kitty-media-server", "kitty-med
 
 [workspace.dependencies]
 actix-web = "4.20.0"
+bitflags = "2.13.2"
 futures-util = "0.3.34"
 kitty-media = { path = "kitty-media" }
 kitty-media-server-migration-local = { path = "kitty-media-server/migrations/local" }
 kitty-media-server-migration-remote = { path = "kitty-media-server/migrations/remote" }
 kitty-media-wire = { path = "kitty-media-wire" }
+hex = "0.4.3"
 reqwest ="0.13.5"
 rmp-serde = "1.3.1"
+sha2 = "0.11.3"
 sea-orm = "2.0.4"
 sea-orm-migration = "2.0.4"
 serde = "1.0.229"

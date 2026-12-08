@@ -12,12 +12,15 @@ categories = ["multimedia", "multimedia::audio", "multimedia::video", "multimedi
 
 [dependencies]
 actix-web = { workspace = true }
+bitflags = { workspace = true }
 futures-util = { workspace = true }
 kitty-media = { workspace = true }
 kitty-media-wire = { workspace = true }
 kitty-media-server-migration-local = { workspace = true, default-features = false }
 kitty-media-server-migration-remote = { workspace = true }
+hex = { workspace = true }
 rmp-serde = { workspace = true }
+sha2 = { workspace = true }
 sea-orm = { workspace = true }
 serde = { workspace = true }
 snowflaked = { workspace = true }
