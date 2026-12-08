@@ -1,8 +1,10 @@
 //! Configuration module for the Kitty Media Server application.
 
 use std::{
-    fmt, fs,
+    fmt, fs, io,
+    net::{SocketAddr, ToSocketAddrs},
     path::{Path, PathBuf},
+    vec::IntoIter,
 };
 
 use serde::Deserialize;
@@ -11,8 +13,10 @@ use url::Url;
 /// Represents the type of configuration being read, either a repository or credentials.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ConfigCategory {
-    /// Represents the overall configuration, including repositories and credentials.
+    /// Represents the overall configuration.
     Config,
+    /// Represents the server/host configuration.
+    Server,
     /// Represents a repository configuration.
     Repository,
     /// Represents a credentials configuration.
@@ -25,6 +29,7 @@ impl fmt::Display for ConfigCategory {
             Self::Config => write!(f, "config"),
             Self::Repository => write!(f, "repository"),
             Self::Credentials => write!(f, "credentials"),
+            Self::Server => write!(f, "server"),
         }
     }
 }
@@ -245,6 +250,125 @@ impl Repository {
     }
 }
 
+/// Represents the host configuration for the server, which can be either a single host or multiple hosts.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(untagged)]
+pub enum HostConfig {
+    /// Represents a single host configuration.
+    Single(String),
+    /// Represents multiple host configurations.
+    Multiple(Vec<String>),
+}
+
+impl ToSocketAddrs for HostConfig {
+    type Iter = IntoIter<SocketAddr>;
+
+    fn to_socket_addrs(&self) -> io::Result<Self::Iter> {
+        match self {
+            HostConfig::Single(host) => host.to_socket_addrs(),
+            HostConfig::Multiple(hosts) => {
+                let mut addrs = Vec::new();
+
+                for host in hosts {
+                    addrs.extend(host.to_socket_addrs()?);
+                }
+
+                Ok(addrs.into_iter())
+            }
+        }
+    }
+}
+
+impl fmt::Display for HostConfig {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            HostConfig::Single(host) => write!(f, "{}", host),
+            HostConfig::Multiple(hosts) => write!(f, "{}", hosts.join(", ")),
+        }
+    }
+}
+
+/// Represents the server configuration, including the host configuration.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct ServerConfig {
+    /// The host configuration for the server, which can be either a single host or multiple hosts.
+    pub host: HostConfig,
+    /// The optional instance ID for the server, which can be used to differentiate between multiple instances of the server.
+    pub instance_id: Option<u16>,
+    /// The optional maximum number of attempts for the server to retry failed tasks.
+    pub max_attempts: Option<i8>,
+    /// The optional database URL for the server, which can be used to specify the database connection string.
+    pub database_url: Option<String>,
+    /// The optional path to a file containing the database URL for the server, which can be used to specify the database connection string.
+    pub database_url_file: Option<PathBuf>,
+}
+
+impl ServerConfig {
+    /// Processes the database URL file, if it is specified, and reads its contents into the corresponding field.
+    pub fn process_files(&mut self) -> Result<(), ProcessError> {
+        if self.database_url.is_none()
+            && let Some(file_path) = self.database_url_file.take()
+        {
+            match fs::read_to_string(&file_path) {
+                Ok(content) => {
+                    self.database_url = Some(content.trim().to_owned());
+                }
+                Err(e) => {
+                    return Err(ProcessError {
+                        file_path,
+                        io: e,
+                        category: ConfigCategory::Server,
+                    });
+                }
+            };
+        }
+
+        Ok(())
+    }
+
+    /// Validates the server configuration, ensuring that the host configuration is valid and that the instance ID and max attempts are within acceptable ranges.
+    pub fn validate(&self) -> Result<(), ValidationError> {
+        let hosts = self.host.to_socket_addrs().map_err(|e| ValidationError {
+            message: format!("Invalid host configuration: {e}"),
+            category: ConfigCategory::Server,
+            field_name: "host".to_string(),
+        })?;
+
+        if hosts.count() == 0 {
+            return Err(ValidationError {
+                message: "Host configuration must resolve to at least one valid socket address"
+                    .to_owned(),
+                category: ConfigCategory::Server,
+                field_name: "host".to_owned(),
+            });
+        }
+
+        if let Some(max_attempts) = self.max_attempts {
+            if max_attempts <= 0 {
+                return Err(ValidationError {
+                    message: "Max attempts must be greater than 0".to_owned(),
+                    category: ConfigCategory::Server,
+                    field_name: "max_attempts".to_owned(),
+                });
+            }
+        }
+
+        Ok(())
+    }
+}
+
+impl Default for ServerConfig {
+    fn default() -> Self {
+        Self {
+            host: HostConfig::Multiple(vec!["0.0.0.0:3000".to_owned(), "[::]:3000".to_owned()]),
+            instance_id: None,
+            max_attempts: None,
+            database_url: None,
+            database_url_file: None,
+        }
+    }
+}
+
 /// Represents a credentials configuration, including the repositories it's allowed to access and the credential itself or a file containing the credential.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 pub struct Credentials {
@@ -426,6 +550,8 @@ pub struct Config {
     pub repository: Vec<Repository>,
     /// The list of credentials configurations.
     pub credential: Vec<Credentials>,
+    /// The server configuration.
+    pub server: Option<ServerConfig>,
 }
 
 impl Config {
@@ -452,6 +578,10 @@ impl Config {
 
     /// Validates the overall configuration, ensuring that at least one repository and one credential are specified, and that each repository and credential is valid.
     pub fn validate(&self) -> Result<(), ValidationError> {
+        if let Some(server_config) = &self.server {
+            server_config.validate()?;
+        }
+
         if self.repository.is_empty() {
             return Err(ValidationError {
                 message: "At least one repository must be specified".to_string(),

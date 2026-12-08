@@ -7,7 +7,7 @@
     },
     "env": {
       "KITTY_MEDIA_LOG": "kitty_media_server=trace,kitty_media=trace",
-      "KITTY_MEDIA_DATABASE_URL": "sqlite://test/task-queue.db?mode=rwc"
+      "KITTY_MEDIA_CONFIG_PATH": "test/config.toml"
     },
     "program": "$ZED_WORKTREE_ROOT/target/debug/kitty-media-server",
     "cwd": "$ZED_WORKTREE_ROOT/kitty-media-server",

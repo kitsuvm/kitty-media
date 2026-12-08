@@ -1,0 +1,11 @@
+[server]
+host = ["127.0.0.1:3000", "[::1]:3000"]
+database_url = "sqlite://test/task-queue.db"
+
+[[repository]]
+name = "local"
+url = "file://./test"
+
+[[credential]]
+credential = "random_token"
+repositories = ["local"]

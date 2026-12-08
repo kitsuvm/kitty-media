@@ -1,6 +1,6 @@
 #![warn(missing_docs, clippy::missing_docs_in_private_items)]
 #![doc = include_str!("../README.md")]
-use std::{env, path::PathBuf, process::ExitCode};
+use std::{env, num::ParseIntError, path::PathBuf, process::ExitCode};
 
 use actix_web::{App, HttpResponse, HttpServer, post, web};
 use kitty_media_wire::ServerTask;
@@ -68,45 +68,6 @@ async fn main() -> ExitCode {
         )
         .init();
 
-    let connection_string = match env::var("KITTY_MEDIA_DATABASE_URL") {
-        Ok(url) => url,
-        Err(e) => {
-            tracing::error!("Failed to read KITTY_MEDIA_DATABASE_URL: {e}");
-            return ExitCode::from(EXIT_CODE_CONFIG_ERROR);
-        }
-    };
-
-    let machine_id = match env::var("KITTY_MEDIA_MACHINE_ID").map(|v| v.parse::<u16>()) {
-        Ok(Ok(v)) => v,
-        Ok(Err(e)) => {
-            tracing::error!("Failed to parse KITTY_MEDIA_MACHINE_ID: {e}");
-            return ExitCode::from(EXIT_CODE_CONFIG_ERROR);
-        }
-        Err(_) => {
-            tracing::warn!("KITTY_MEDIA_MACHINE_ID not provided, defaulting to 0");
-            0
-        }
-    };
-
-    let max_attempts = match env::var("KITTY_MEDIA_MAX_ATTEMPTS").map(|v| v.parse::<i8>()) {
-        Ok(Ok(v)) => v,
-        Ok(Err(e)) => {
-            tracing::error!("Failed to parse KITTY_MEDIA_MAX_ATTEMPTS: {e}");
-            return ExitCode::from(EXIT_CODE_CONFIG_ERROR);
-        }
-        Err(_) => 3,
-    };
-
-    let remote_task_queue =
-        match TaskQueueDatabase::new(&connection_string, machine_id, max_attempts).await {
-            Ok(db) => db,
-            Err(e) => {
-                tracing::error!("Failed to initialize task queue database: {e}");
-                return ExitCode::from(EXIT_CODE_DATABASE_ERROR);
-            }
-        };
-
-    let host = env::var("KITTY_MEDIA_HOST").unwrap_or_else(|_| "127.0.0.1:8080".to_string());
     let token =
         env::var("KITTY_MEDIA_AUTH_TOKEN").unwrap_or_else(|_| "your_token_here".to_string());
 
@@ -122,7 +83,7 @@ async fn main() -> ExitCode {
         }
     };
 
-    let _config = match Config::read(&config_path) {
+    let mut config = match Config::read(&config_path) {
         Ok(cfg) => cfg,
         Err(e) => {
             tracing::error!(
@@ -133,10 +94,62 @@ async fn main() -> ExitCode {
         }
     };
 
+    if let Err(e) = config.process_files() {
+        tracing::error!("Failed to process configuration files: {e}");
+        return ExitCode::from(EXIT_CODE_CONFIG_ERROR);
+    }
+
+    if let Err(e) = config.validate() {
+        tracing::error!("Configuration validation failed: {e}");
+        return ExitCode::from(EXIT_CODE_CONFIG_ERROR);
+    }
+
+    let instance_id = match env::var("KITTY_MEDIA_INSTANCE_ID")
+        .map(|v| v.parse::<u16>())
+        .ok()
+        .or(config
+            .server
+            .as_ref()
+            .and_then(|v| v.instance_id)
+            .map(|v| Ok(v)))
+        .unwrap_or(Ok(0))
+    {
+        Ok(id) => id,
+        Err(e) => {
+            tracing::error!("Failed to parse instance ID: {e}");
+            return ExitCode::from(EXIT_CODE_CONFIG_ERROR);
+        }
+    };
+
+    let Some(database_url) = config.server.as_ref().and_then(|v| v.database_url.as_ref()) else {
+        tracing::error!("Database URL is not specified in the configuration.");
+        return ExitCode::from(EXIT_CODE_CONFIG_ERROR);
+    };
+
+    let remote_task_queue = match TaskQueueDatabase::new(
+        &database_url,
+        instance_id,
+        config
+            .server
+            .as_ref()
+            .and_then(|v| v.max_attempts)
+            .unwrap_or(3),
+    )
+    .await
+    {
+        Ok(db) => db,
+        Err(e) => {
+            tracing::error!("Failed to initialize task queue database: {e}");
+            return ExitCode::from(EXIT_CODE_DATABASE_ERROR);
+        }
+    };
+
     tracing::debug!("Creating http server instance...");
     let app_state = web::Data::new(AppState {
         task_queue: remote_task_queue,
     });
+
+    let host = config.server.unwrap_or_default().host;
 
     tracing::debug!("Binding HTTP server to {host}...");
     match HttpServer::new(move || {
