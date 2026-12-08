@@ -1,0 +1,29 @@
+[package]
+name = "kitty-media-server"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100.1"
+description = "Asynchronous post-upload processing server using Kitty Media."
+authors = ["Kitsu/VM <contact@kitsuvm.com>"]
+license = "MIT"
+repository = "https://github.com/kitsuvm/kitty-media"
+keywords = ["media", "video", "image", "audio", "processing"]
+categories = ["multimedia", "multimedia::audio", "multimedia::video", "multimedia::images"]
+
+[dependencies]
+actix-web = { workspace = true }
+futures-util = { workspace = true }
+kitty-media = { workspace = true }
+kitty-media-wire = { workspace = true }
+kitty-media-server-migration-local = { workspace = true, default-features = false }
+kitty-media-server-migration-remote = { workspace = true }
+rmp-serde = { workspace = true }
+sea-orm = { workspace = true }
+serde = { workspace = true }
+snowflaked = { workspace = true }
+time = { workspace = true, features = ["macros"] }
+tokio = { workspace = true }
+toml = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true, features = ["env-filter"] }
+url = { workspace = true, features = ["serde"] }

@@ -1,0 +1,15 @@
+[package]
+name = "kitty-media-server-migration-local"
+version = "0.1.0"
+edition  = "2024"
+publish = false
+rust-version = "1.100.1"
+
+[lib]
+
+[features]
+default = ["sea-orm-migration/sqlx-sqlite"]
+
+[dependencies]
+tokio = { workspace = true, features = ["macros", "rt", "rt-multi-thread"] }
+sea-orm-migration = { workspace = true, features = ["runtime-tokio-rustls", "with-time"] }

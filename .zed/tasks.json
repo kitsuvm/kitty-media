@@ -1,12 +1,22 @@
 [
   {
-    "label": "Migrate remote for test-data",
-    "command": "cargo run --package=\"migration-remote\" --features=dev -- --database-url=sqlite://test-data/task-queue.db?mode=rwc",
-    "cwd": "$ZED_WORKTREE_ROOT"
+    "label": "server: Migrate remote for test",
+    "command": "cargo run --package=kitty-media-server-migration-remote -- --database-url=sqlite://test/task-queue.db?mode=rwc",
+    "cwd": "$ZED_WORKTREE_ROOT/kitty-media-server"
   },
   {
-    "label": "Generate remote entities from test-data",
-    "command": "sea-orm-cli generate entity --database-url=sqlite://test-data/task-queue.db?mode=rwc --output-dir=src/task_queue/models --date-time-crate=time",
-    "cwd": "$ZED_WORKTREE_ROOT"
+    "label": "server: Generate remote entities from test",
+    "command": "sea-orm-cli generate entity --database-url=sqlite://test/task-queue.db?mode=rwc --output-dir=src/task_queue/models --date-time-crate=time",
+    "cwd": "$ZED_WORKTREE_ROOT/kitty-media-server"
+  },
+  {
+    "label": "server: Migrate local for test",
+    "command": "cargo run --package=kitty-media-server-migration-local -- --database-url=sqlite://test/index.db?mode=rwc",
+    "cwd": "$ZED_WORKTREE_ROOT/kitty-media-server"
+  },
+  {
+    "label": "server: Generate local entities from test",
+    "command": "sea-orm-cli generate entity --database-url=sqlite://test/index.db?mode=rwc --output-dir=src/local_index/models --date-time-crate=time",
+    "cwd": "$ZED_WORKTREE_ROOT/kitty-media-server"
   }
 ]

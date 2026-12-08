@@ -1,0 +1,11 @@
+[package]
+name = "kitty-media-proxy"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100.1"
+description = "Streaming proxy server for media files for on-the-fly and on-demand processing and compression using Kitty Media."
+authors = ["Kitsu/VM <contact@kitsuvm.com>"]
+license = "MIT"
+repository = "https://github.com/kitsuvm/kitty-media"
+keywords = ["media", "image", "on-the-fly", "on-demand", "compression"]
+categories = ["multimedia", "multimedia::images", "compression"]

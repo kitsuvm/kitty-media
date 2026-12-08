@@ -1,0 +1,19 @@
+[package]
+name = "kitty-media"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100.1"
+description = "Media (image, videos, audio) processing and compression engine designed to be simple and universal."
+authors = ["Kitsu/VM <contact@kitsuvm.com>"]
+license = "MIT"
+repository = "https://github.com/kitsuvm/kitty-media"
+keywords = ["media", "video", "image", "audio", "compression"]
+categories = ["multimedia", "multimedia::audio", "multimedia::video", "multimedia::images", "compression"]
+
+[features]
+default = ["serde", "image"]
+serde = ["dep:serde"]
+image = []
+
+[dependencies]
+serde = { workspace = true, optional = true, features = ["derive"] }

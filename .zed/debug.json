@@ -3,25 +3,14 @@
     "label": "Debug server",
     "build": {
       "command": "cargo",
-      "args": ["build", "--bin=kitty-media"]
+      "args": ["build", "--bin=kitty-media-server"]
     },
     "env": {
-      "KITTY_MEDIA_LOG": "kitty_media=debug",
-      "KITTY_MEDIA_DATABASE_URL": "sqlite://test-data/task-queue.db?mode=rwc"
+      "KITTY_MEDIA_LOG": "kitty_media_server=trace,kitty_media=trace",
+      "KITTY_MEDIA_DATABASE_URL": "sqlite://test/task-queue.db?mode=rwc"
     },
-    "program": "$ZED_WORKTREE_ROOT/target/debug/kitty-media",
-    "cwd": "$ZED_WORKTREE_ROOT",
-    "sourceLanguages": ["rust"],
-    "request": "launch",
-    "adapter": "CodeLLDB"
-  },
-  {
-    "label": "Debug client",
-    "build": {
-      "command": "cargo",
-      "args": ["build", "--bin=kitty-media-test"]
-    },
-    "program": "$ZED_WORKTREE_ROOT/target/debug/kitty-media-test",
+    "program": "$ZED_WORKTREE_ROOT/target/debug/kitty-media-server",
+    "cwd": "$ZED_WORKTREE_ROOT/kitty-media-server",
     "sourceLanguages": ["rust"],
     "request": "launch",
     "adapter": "CodeLLDB"

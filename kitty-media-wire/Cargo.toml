@@ -1,0 +1,15 @@
+[package]
+name = "kitty-media-wire"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100.1"
+description = "Common data types and structures across the client and servers (like Kitty Media Server and Kitty Media Proxy)."
+authors = ["Kitsu/VM <contact@kitsuvm.com>"]
+license = "MIT"
+repository = "https://github.com/kitsuvm/kitty-media"
+keywords = ["kitty-media", "wire", "protocol"]
+categories = ["api-bindings"]
+
+[dependencies]
+kitty-media = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
