@@ -139,7 +139,11 @@ async fn main() -> ExitCode {
         App::new()
             .wrap(auth_middleware.clone())
             .app_data(app_state.clone())
-            .service(web::scope("/v1").service(crate::routes::task::create_task))
+            .service(
+                web::scope("/v1")
+                    .service(crate::routes::task::create_task)
+                    .service(crate::routes::task::delete_task),
+            )
     })
     .bind(&host)
     {

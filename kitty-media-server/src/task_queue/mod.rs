@@ -191,6 +191,24 @@ impl TaskQueueDatabase {
             })
     }
 
+    /// Retrieves a task from the task queue database by its ID.
+    pub async fn get(&self, task_id: i64) -> Result<Option<ServerTask>, DbErr> {
+        match Tasks::find_by_id(task_id).one(&self.db).await? {
+            Some(task) => match rmp_serde::from_slice(&task.options) {
+                Ok(options) => Ok(Some(ServerTask {
+                    input: task.input,
+                    output: task.output,
+                    options,
+                })),
+                Err(e) => {
+                    tracing::error!("Failed to deserialize options for task {}: {e}", task.id);
+                    Ok(None)
+                }
+            },
+            None => Ok(None),
+        }
+    }
+
     /// Deletes a task from the task queue database by its ID.
     pub async fn delete(&self, task_id: i64) -> Result<(), DbErr> {
         Tasks::delete_by_id(task_id)

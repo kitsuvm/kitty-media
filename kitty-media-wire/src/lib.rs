@@ -6,11 +6,25 @@ use std::borrow::Cow;
 use kitty_media::Options;
 use serde::{Deserialize, Serialize};
 
+/// Represents options for server tasks, including overwrite and delete input flags.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+pub struct ServerOptions {
+    /// Indicates whether to overwrite existing files during processing.
+    #[serde(default)]
+    pub overwrite: bool,
+    /// Indicates whether to delete the input file after processing.
+    #[serde(default)]
+    pub delete_input: bool,
+    /// Represents the options for the Kitty Media engine.
+    #[serde(flatten)]
+    pub options: Options,
+}
+
 /// Represents a task for processing media with specific options, input, and output.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 pub struct ServerTask {
     /// The options for processing the media.
-    pub options: Options,
+    pub options: ServerOptions,
     /// The input file path for the media to be processed.
     pub input: String,
     /// The output file path for the processed media.

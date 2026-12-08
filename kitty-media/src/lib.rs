@@ -2,4 +2,4 @@
 #![doc = include_str!("../README.md")]
 
 mod options;
-pub use options::{FormatOptions, ImageOptions, Options};
+pub use options::{ImageOptions, Options};
