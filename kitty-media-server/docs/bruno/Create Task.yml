@@ -10,8 +10,8 @@ http:
     type: json
     data: |-
       {
-        "input": "sexgay",
-        "output": "gaygay",
+        "input": "s3:/sexgay",
+        "output": "local:/gaygay",
         "options": {
           "delete_input": true,
           "overwrite": true,

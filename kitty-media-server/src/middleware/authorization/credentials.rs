@@ -142,34 +142,36 @@ impl TryFrom<&Config> for Credentials {
             let mut repositories = HashMap::new();
 
             for (ri, raw_repo) in raw_credential.repositories.iter().enumerate() {
-                let components = raw_repo.split(':').collect::<Vec<_>>();
-                if components.len() != 2 {
-                    return Err(Error::InvalidRepository {
-                        credential_index: ci,
-                        repository_index: ri,
-                        value: raw_repo.clone(),
-                    });
-                }
+                let mut components = raw_repo.splitn(2, ':');
 
-                let repository_name = components[0].to_string();
-                let permission = components[1].parse::<Permission>().map_err(|_| {
-                    Error::WrongPermissionFormat {
-                        credential_index: ci,
-                        repository_index: ri,
-                        permission: components[1].to_string(),
-                        repository_name: repository_name.clone(),
-                    }
+                let repository_name = components.next().ok_or(Error::InvalidRepository {
+                    credential_index: ci,
+                    repository_index: ri,
+                    value: raw_repo.clone(),
                 })?;
+
+                let permission =
+                    components
+                        .next()
+                        .map_or(Ok(Permission::READ | Permission::WRITE), |perm| {
+                            perm.parse::<Permission>()
+                                .map_err(|_| Error::WrongPermissionFormat {
+                                    credential_index: ci,
+                                    repository_index: ri,
+                                    permission: perm.to_string(),
+                                    repository_name: repository_name.to_owned(),
+                                })
+                        })?;
 
                 if !config.repository.iter().any(|r| r.name == repository_name) {
                     return Err(Error::RepositoryNotFound {
                         credential_index: ci,
                         repository_index: ri,
-                        repository_name: repository_name.clone(),
+                        repository_name: repository_name.to_owned(),
                     });
                 }
 
-                repositories.insert(repository_name, permission);
+                repositories.insert(repository_name.to_owned(), permission);
             }
 
             if credentials.insert(token, Arc::new(repositories)).is_some() {

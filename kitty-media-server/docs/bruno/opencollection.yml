@@ -17,7 +17,7 @@ config:
 request:
   headers:
     - name: Authorization
-      value: your_token_here
+      value: "{{authToken}}"
 bundled: false
 extensions:
   bruno:

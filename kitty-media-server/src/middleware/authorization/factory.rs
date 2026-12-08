@@ -11,6 +11,7 @@ use crate::{
 };
 
 /// The factory for creating instances of the [`AuthMiddleware`].
+#[derive(Debug, Clone)]
 pub struct AuthMiddlewareFactory {
     /// The expected authorization token that incoming requests must provide.
     pub credentials: Arc<Credentials>,

@@ -1,20 +1,19 @@
 #![warn(missing_docs, clippy::missing_docs_in_private_items)]
 #![doc = include_str!("../README.md")]
-use std::{env, num::ParseIntError, path::PathBuf, process::ExitCode};
+use std::{env, path::PathBuf, process::ExitCode};
 
-use actix_web::{App, HttpResponse, HttpServer, post, web};
-use kitty_media_wire::ServerTask;
+use actix_web::{App, HttpServer, post, web};
 use tokio::select;
 use tracing_subscriber::{EnvFilter, fmt, layer::SubscriberExt, util::SubscriberInitExt};
 
 use crate::{
-    config::Config,
-    middleware::authorization::{AuthContext, AuthMiddlewareFactory},
+    config::Config, middleware::authorization::AuthMiddlewareFactory, routes::AppState,
     task_queue::TaskQueueDatabase,
 };
 
 mod config;
 mod middleware;
+mod routes;
 mod task_queue;
 
 /// Exit code for configuration errors.
@@ -25,32 +24,6 @@ pub const EXIT_CODE_DATABASE_ERROR: u8 = 2;
 pub const EXIT_CODE_SERVER_SETUP_ERROR: u8 = 3;
 /// Exit code for server runtime errors.
 pub const EXIT_CODE_SERVER_RUNTIME_ERROR: u8 = 4;
-
-/// Represents the shared application state, including the task queue database.
-pub struct AppState {
-    /// The task queue database used for managing tasks.
-    pub task_queue: TaskQueueDatabase,
-}
-
-/// Handles the creation of a new task. This endpoint is protected by the authorization middleware.
-#[post("/task")]
-async fn create_task(
-    task: web::Json<ServerTask>,
-    remote_task_queue: web::Data<AppState>,
-    auth: web::ReqData<AuthContext>,
-) -> HttpResponse {
-    if let Some(response) = auth.to_response_error() {
-        return response;
-    }
-
-    match remote_task_queue.task_queue.insert(&task).await {
-        Ok(v) => HttpResponse::Ok().body(v.to_string()),
-        Err(e) => {
-            tracing::error!("Failed to insert task: {}", e);
-            HttpResponse::InternalServerError().finish()
-        }
-    }
-}
 
 /// The main entry point of the application.
 #[tokio::main]
@@ -67,9 +40,6 @@ async fn main() -> ExitCode {
             )),
         )
         .init();
-
-    let token =
-        env::var("KITTY_MEDIA_AUTH_TOKEN").unwrap_or_else(|_| "your_token_here".to_string());
 
     let config_path = match env::var("KITTY_MEDIA_CONFIG_PATH") {
         Ok(path) => PathBuf::from(path),
@@ -149,16 +119,22 @@ async fn main() -> ExitCode {
         task_queue: remote_task_queue,
     });
 
+    let auth_middleware = match AuthMiddlewareFactory::try_from(&config) {
+        Ok(middleware) => middleware,
+        Err(e) => {
+            tracing::error!("Failed to initialize authorization middleware: {e}");
+            return ExitCode::from(EXIT_CODE_CONFIG_ERROR);
+        }
+    };
+
     let host = config.server.unwrap_or_default().host;
 
     tracing::debug!("Binding HTTP server to {host}...");
     match HttpServer::new(move || {
         App::new()
-            .wrap(AuthMiddlewareFactory {
-                token: token.clone(),
-            })
+            .wrap(auth_middleware.clone())
             .app_data(app_state.clone())
-            .service(web::scope("/v1").service(create_task))
+            .service(web::scope("/v1").service(crate::routes::task::create_task))
     })
     .bind(&host)
     {
