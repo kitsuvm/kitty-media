@@ -563,6 +563,10 @@ impl Config {
 
     /// Processes the configuration files for both repositories and credentials, reading their contents into the corresponding fields.
     pub fn process_files(&mut self) -> Result<(), ProcessError> {
+        if let Some(server_config) = &mut self.server {
+            server_config.process_files()?;
+        }
+
         for repo in &mut self.repository {
             repo.process_files()?;
         }
