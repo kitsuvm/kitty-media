@@ -5,31 +5,42 @@
 - [x] Implement overwrite on output
 - [x] Implement task insertting with Actix Web
 - [x] Implement configuration file using Serde and TOML
-- [ ] Implement CRUD for tasks
-- [ ] Implement local repository
-- [ ] Implement remote S3-based repository with download and upload
-- [ ] Implement local task queue for picking up tasks and processing them
+- [x] Implement CRUD for tasks
+- [ ] Implement local repositories
 - [ ] Implement image-to-image
 	- [ ] PNG
 	- [ ] JPEG XL
 	- [ ] JPEG
 	- [ ] WebP
 	- [ ] Avif
-- [ ] Implement retry system for repository operations
+---
+- [ ] Implement remote S3 repository
+---
 - [ ] Implement webhooks for task completion or fail
+---
+- [ ] Implement system idle detection
 - [ ] Implement system cleanup for old and uncompleted tasks
-- [ ] Implement image blurhash and the other algorithm used by Next.js
+---
+- [ ] Implement BlurHash
+- [ ] Implement ThumbHash
 - [ ] Implement animated image
 	- [ ] APNG
 	- [ ] GIF
 	- [ ] WebP
 	- [ ] Avif
-- [ ] Implement audio-to-audio using FFmpeg-next
+---
+- [ ] Implement audio-to-audio using ffmpeg-next
 	- [ ] Opus
 	- [ ] Ogg
 	- [ ] MP3
 	- [ ] AAC
 	- [ ] EAC3 (Decode-only)
+---
+- [ ] Implement local file index
+- [ ] Implement local task queue for local files
+- [ ] Implement retry system for local file upload
+- [ ] Implement disk off-loading for audio
+---
 - [ ] Implement video-to-video
 	- [ ] MP4/H264
 	- [ ] Implement audio codecs
@@ -39,11 +50,16 @@
 	- [ ] WebM/H264
 	- [ ] WebM/AV1
 	- [ ] MKV/H264 (Decode-only)
+---
 - [ ] Implement subtitles burn
+---
 - [ ] Implement video-to-audio
+---
 - [ ] Implement video-to-image (thumbnail extraction)
+---
 - [ ] Implement video-to-animated
 - [ ] Implement animated-to-video
+---
 - [ ] Implement file compression
 	- [ ] Deflate
 	- [ ] GZip

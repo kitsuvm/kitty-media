@@ -10,20 +10,18 @@ http:
     type: json
     data: |-
       {
-        "input": "s3:/sexgay",
+        "input": "local:/sexgay",
         "output": "local:/gaygay",
         "options": {
           "delete_input": true,
           "overwrite": true,
-          "format": {
-            "media": "image",
-            "width": 300,
-            "format": "png",
-            "lossless": true,
-            "quality": 9,
-            "alpha_quality": 9,
-            "strip_metadata": true
-          }
+          "media": "image",
+          "width": 300,
+          "format": "png",
+          "lossless": true,
+          "quality": 9,
+          "alpha_quality": 9,
+          "strip_metadata": true
         }
       }
   auth: inherit

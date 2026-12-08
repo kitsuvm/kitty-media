@@ -1,0 +1,20 @@
+info:
+  name: Delete Task
+  type: http
+  seq: 4
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/v1/task/:id"
+  params:
+    - name: id
+      value: "123917280701579264"
+      type: path
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

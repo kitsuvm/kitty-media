@@ -10,12 +10,11 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 pub struct ServerOptions {
     /// Indicates whether to overwrite existing files during processing.
-    #[serde(default)]
-    pub overwrite: bool,
+    pub overwrite: Option<bool>,
 
     /// Indicates whether to delete the input file after processing.
     #[serde(default)]
-    pub delete_input: bool,
+    pub delete_input: Option<bool>,
 
     /// Represents the options for the Kitty Media engine.
     #[serde(flatten)]
@@ -78,6 +77,12 @@ impl ServerError {
     pub const INVALID_OUTPUT: Self = Self {
         code: 2,
         message: Cow::Borrowed("Invalid output provided."),
+    };
+
+    /// Represents a limit exceeded error with a specific code and message.
+    pub const LIMIT_EXCEEDED: Self = Self {
+        code: 3,
+        message: Cow::Borrowed("Limit cannot exceed 100."),
     };
 
     /// Creates a new [`ServerError`] with the specified code and message.

@@ -27,6 +27,6 @@ snowflaked = { workspace = true }
 time = { workspace = true, features = ["macros"] }
 tokio = { workspace = true }
 toml = { workspace = true }
-tracing = { workspace = true }
+tracing = { workspace = true, features = ["release_max_level_info"] }
 tracing-subscriber = { workspace = true, features = ["env-filter"] }
 url = { workspace = true, features = ["serde"] }

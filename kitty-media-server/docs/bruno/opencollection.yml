@@ -18,6 +18,9 @@ request:
   headers:
     - name: Authorization
       value: "{{authToken}}"
+  variables:
+    - name: task_id
+      value: "123912187482734592"
 bundled: false
 extensions:
   bruno:

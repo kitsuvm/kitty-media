@@ -19,6 +19,14 @@ pub enum AuthContext {
 }
 
 impl AuthContext {
+    /// Checks if the request is authenticated.
+    pub fn is_authenticated(&self) -> Result<(), HttpResponse> {
+        match self {
+            AuthContext::Authenticated { .. } => Ok(()),
+            _ => Err(HttpResponse::Unauthorized().finish()),
+        }
+    }
+
     /// Checks if the request has the necessary permissions to execute the specified task.
     pub fn can_execute(&self, task: &ServerTask) -> Result<(), HttpResponse> {
         let input_repo = task.input().map(|(v, _)| v).map_err(|e| {

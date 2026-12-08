@@ -194,17 +194,19 @@ impl TaskQueueDatabase {
     /// Retrieves a task from the task queue database by its ID.
     pub async fn get(&self, task_id: i64) -> Result<Option<ServerTask>, DbErr> {
         match Tasks::find_by_id(task_id).one(&self.db).await? {
-            Some(task) => match rmp_serde::from_slice(&task.options) {
-                Ok(options) => Ok(Some(ServerTask {
-                    input: task.input,
-                    output: task.output,
-                    options,
-                })),
-                Err(e) => {
-                    tracing::error!("Failed to deserialize options for task {}: {e}", task.id);
-                    Ok(None)
-                }
-            },
+            Some(task) => rmp_serde::from_slice(&task.options)
+                .map(|options| {
+                    Some(ServerTask {
+                        input: task.input,
+                        output: task.output,
+                        options,
+                    })
+                })
+                .map_err(|e| DbErr::TryIntoErr {
+                    from: "std::vec::Vec<u8>",
+                    into: "kitty_media::models::Options",
+                    source: Arc::new(e),
+                }),
             None => Ok(None),
         }
     }

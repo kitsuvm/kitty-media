@@ -142,6 +142,8 @@ async fn main() -> ExitCode {
             .service(
                 web::scope("/v1")
                     .service(crate::routes::task::create_task)
+                    .service(crate::routes::task::get_task)
+                    .service(crate::routes::task::list_tasks)
                     .service(crate::routes::task::delete_task),
             )
     })
