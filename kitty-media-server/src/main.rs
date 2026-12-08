@@ -104,6 +104,11 @@ async fn main() -> ExitCode {
             .as_ref()
             .and_then(|v| v.max_attempts)
             .unwrap_or(3),
+        config
+            .server
+            .as_ref()
+            .and_then(|v| v.disable_named_messagepack)
+            .unwrap_or_default(),
     )
     .await
     {

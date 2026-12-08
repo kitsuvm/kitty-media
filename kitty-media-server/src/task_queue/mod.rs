@@ -33,6 +33,8 @@ pub struct TaskQueueDatabase {
     id_gen: Mutex<Generator>,
     /// The maximum number of attempts allowed for processing a task.
     max_attempts: i8,
+    /// The flag to disable named MessagePack when serializing data.
+    disable_named_messagepack: bool,
 }
 
 impl TaskQueueDatabase {
@@ -41,6 +43,7 @@ impl TaskQueueDatabase {
         connection_string: &str,
         machine_id: u16,
         max_attempts: i8,
+        disable_named_messagepack: bool,
     ) -> Result<Self, DbErr> {
         if max_attempts < 1 {
             return Err(DbErr::Custom(
@@ -64,17 +67,22 @@ impl TaskQueueDatabase {
             max_attempts: max_attempts,
             db,
             id_gen,
+            disable_named_messagepack,
         })
     }
 
     /// Inserts a new task into the task queue database.
     pub async fn insert(&self, task: &ServerTask) -> Result<i64, DbErr> {
-        let options_bytes =
-            rmp_serde::to_vec_named(&task.options).map_err(|e| DbErr::TryIntoErr {
-                from: "kitty_media::models::Options",
-                into: "std::vec::Vec<u8>",
-                source: Arc::new(e),
-            })?;
+        let options_bytes = if !self.disable_named_messagepack {
+            rmp_serde::to_vec_named(&task.options)
+        } else {
+            rmp_serde::to_vec(&task.options)
+        }
+        .map_err(|e| DbErr::TryIntoErr {
+            from: "kitty_media::models::Options",
+            into: "std::vec::Vec<u8>",
+            source: Arc::new(e),
+        })?;
 
         let task_id = self.id_gen.lock().unwrap().generate();
 

@@ -302,6 +302,8 @@ pub struct ServerConfig {
     pub database_url: Option<String>,
     /// The optional path to a file containing the database URL for the server, which can be used to specify the database connection string.
     pub database_url_file: Option<PathBuf>,
+    /// The optional flag to disable named MessagePack when serializing data, which can be used to reduce the size of serialized data at the cost of portability and backward compatibility.
+    pub disable_named_messagepack: Option<bool>,
 }
 
 impl ServerConfig {
@@ -366,6 +368,7 @@ impl Default for ServerConfig {
             max_attempts: None,
             database_url: None,
             database_url_file: None,
+            disable_named_messagepack: None,
         }
     }
 }
