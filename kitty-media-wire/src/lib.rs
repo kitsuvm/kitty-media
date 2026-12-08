@@ -12,9 +12,11 @@ pub struct ServerOptions {
     /// Indicates whether to overwrite existing files during processing.
     #[serde(default)]
     pub overwrite: bool,
+
     /// Indicates whether to delete the input file after processing.
     #[serde(default)]
     pub delete_input: bool,
+
     /// Represents the options for the Kitty Media engine.
     #[serde(flatten)]
     pub options: Options,
@@ -25,8 +27,10 @@ pub struct ServerOptions {
 pub struct ServerTask {
     /// The options for processing the media.
     pub options: ServerOptions,
+
     /// The input file path for the media to be processed.
     pub input: String,
+
     /// The output file path for the processed media.
     pub output: String,
 }
@@ -58,6 +62,7 @@ impl ServerTask {
 pub struct ServerError {
     /// The error code associated with the server error.
     pub code: u8,
+
     /// A descriptive message explaining the server error.
     pub message: Cow<'static, str>,
 }
