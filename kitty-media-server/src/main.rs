@@ -33,9 +33,9 @@ async fn main() -> ExitCode {
         .with(
             EnvFilter::try_from_env("KITTY_MEDIA_LOG").unwrap_or(EnvFilter::new(
                 if cfg!(debug_assertions) {
-                    "kitty_media=trace"
+                    "kitty_media_server=trace,kitty_media=trace"
                 } else {
-                    "kitty_media=info"
+                    "kitty_media_server=info,kitty_media=info"
                 },
             )),
         )
